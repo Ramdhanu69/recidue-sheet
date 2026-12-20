@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { EvaluateResponse } from '../api/types';
 import {
   formatGhg,
@@ -17,19 +17,34 @@ export interface DetailProps {
 }
 
 export function Detail({ result, pathwayId, onClose }: DetailProps) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!pathwayId) {
       return undefined;
     }
+    const prev = document.activeElement;
+    openerRef.current = prev instanceof HTMLElement ? prev : null;
+    closeBtnRef.current?.focus();
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pathwayId, onClose]);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (openerRef.current && openerRef.current.isConnected) {
+        openerRef.current.focus();
+      }
+      openerRef.current = null;
+    };
+  }, [pathwayId]);
 
   if (!pathwayId) {
     return null;
@@ -72,7 +87,7 @@ export function Detail({ result, pathwayId, onClose }: DetailProps) {
             <h2 className="detail-panel__title">{entry ? entry.label : rejected!.label}</h2>
             <p className="detail-panel__id">{pathwayId}</p>
           </div>
-          <button type="button" className="sheet-btn" onClick={onClose}>
+          <button ref={closeBtnRef} type="button" className="sheet-btn" onClick={onClose}>
             Close
           </button>
         </div>

@@ -93,6 +93,23 @@ body {
   right: var(--crop-inset);
 }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 8px 12px;
+  border: 1px solid var(--verdigris);
+  background-color: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transform: translateY(-140%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 .sheet__frame {
   position: relative;
   z-index: 1;
@@ -327,5 +344,11 @@ body {
     font-size: 54px;
     line-height: 1;
     letter-spacing: -0.03em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
   }
 }

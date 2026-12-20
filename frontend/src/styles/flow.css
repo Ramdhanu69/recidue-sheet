@@ -167,3 +167,12 @@
   font-size: 12px;
   fill: var(--ink-46);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow__pathway,
+  .flow__link,
+  .flow__node,
+  .flow__terminal {
+    transition: none;
+  }
+}

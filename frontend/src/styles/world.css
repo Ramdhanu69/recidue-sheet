@@ -97,6 +97,7 @@
 .world__empty {
   position: absolute;
   left: 14px;
+  right: 14px;
   margin: 0;
   z-index: 1;
   color: var(--paper-ink-64);
@@ -128,5 +129,16 @@
   .world__viewport {
     min-height: 380px;
     height: 60vh;
+  }
+}
+
+@media (max-width: 600px) {
+  .world__viewport {
+    min-height: 340px;
+    height: 56vh;
+  }
+
+  .world-label__meta {
+    max-width: 150px;
   }
 }

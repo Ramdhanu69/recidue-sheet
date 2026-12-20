@@ -35,6 +35,9 @@ export function Sheet({
       className={`sheet${mode === 'implementation' ? ' sheet--implementation' : ''}`}
       data-mode={mode}
     >
+      <a className="skip-link type-small" href="#sheet-main">
+        Skip to sheet content
+      </a>
       <div className="sheet__grid" aria-hidden="true" />
       <Corners />
       <div className="sheet__frame">
@@ -49,7 +52,9 @@ export function Sheet({
             {presetName ? <span>{presetName}</span> : null}
           </div>
         </header>
-        <main className="sheet__main">{children}</main>
+        <main id="sheet-main" className="sheet__main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="sheet__footer">
           <div className="sheet__readout">
             <span className="type-eyebrow sheet__readout-label">
