@@ -1,0 +1,74 @@
+[
+  {
+    "id": "food_processing",
+    "label": "Food-processing ETP sludge",
+    "description": "Non-hazardous organic-rich sludge from a food-processing effluent treatment plant with low heavy-metal content.",
+    "profile": {
+      "name": "Food-processing ETP sludge",
+      "industry": "food",
+      "quantity_tpa": 1200,
+      "moisture_pct": 82,
+      "organic_pct": 78,
+      "cv_dry_kcal_kg": 4200,
+      "metals_mg_kg": {
+        "cr": 20,
+        "ni": 15,
+        "zn": 300,
+        "cu": 80,
+        "pb": 20,
+        "cd": 1
+      },
+      "hazardous": false,
+      "haul_distance_km": 100,
+      "local_distance_km": 20
+    }
+  },
+  {
+    "id": "textile_dyeing",
+    "label": "Textile dyeing ETP sludge",
+    "description": "Moderate-organic sludge from textile dyeing effluent treatment with elevated chromium and nickel; classification depends on lab analysis.",
+    "profile": {
+      "name": "Textile dyeing ETP sludge",
+      "industry": "textile",
+      "quantity_tpa": 2500,
+      "moisture_pct": 80,
+      "organic_pct": 52,
+      "cv_dry_kcal_kg": 3000,
+      "metals_mg_kg": {
+        "cr": 300,
+        "ni": 60,
+        "zn": 500,
+        "cu": 250,
+        "pb": 40,
+        "cd": 3
+      },
+      "hazardous": true,
+      "haul_distance_km": 100,
+      "local_distance_km": 20
+    }
+  },
+  {
+    "id": "electroplating",
+    "label": "Electroplating ETP sludge",
+    "description": "Inorganic heavy-metal hydroxide sludge from electroplating effluent treatment with zero calorific value; classification depends on lab analysis.",
+    "profile": {
+      "name": "Electroplating ETP sludge",
+      "industry": "electroplating",
+      "quantity_tpa": 600,
+      "moisture_pct": 75,
+      "organic_pct": 6,
+      "cv_dry_kcal_kg": 0,
+      "metals_mg_kg": {
+        "cr": 18000,
+        "ni": 9000,
+        "zn": 14000,
+        "cu": 7000,
+        "pb": 400,
+        "cd": 60
+      },
+      "hazardous": true,
+      "haul_distance_km": 100,
+      "local_distance_km": 20
+    }
+  }
+]
