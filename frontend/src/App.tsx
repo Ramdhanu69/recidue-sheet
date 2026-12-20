@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -19,6 +20,7 @@ import { formatNumberIn, formatScore, formatTonnes } from './lib/format';
 import { getWinner, isSingleFeasible } from './lib/rank';
 import { hasProfileErrors, validateProfile } from './lib/validate';
 import { Dimension } from './sheet/Dimension';
+import { Loader } from './sheet/Loader';
 import { ModeSwitch, readModeFromUrl, writeModeToUrl } from './sheet/ModeSwitch';
 import { Sheet } from './sheet/Sheet';
 import { StoreProvider, useStore, type AppMode } from './state/store';
@@ -79,6 +81,38 @@ function AppShell() {
   const [bootRetryNonce, setBootRetryNonce] = useState(0);
   const [sensitivityNonce, setSensitivityNonce] = useState(0);
   const [bootError, setBootError] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerToggleRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerWasOpenRef = useRef(false);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      drawerWasOpenRef.current = true;
+      drawerCloseRef.current?.focus();
+    } else if (drawerWasOpenRef.current) {
+      drawerWasOpenRef.current = false;
+      drawerToggleRef.current?.focus();
+    }
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) {
+      return undefined;
+    }
+    function handleDrawerKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !state.selectedPathway) {
+        event.preventDefault();
+        closeDrawer();
+      }
+    }
+    window.addEventListener('keydown', handleDrawerKeyDown);
+    return () => window.removeEventListener('keydown', handleDrawerKeyDown);
+  }, [drawerOpen, state.selectedPathway, closeDrawer]);
 
   const profileErrors = useMemo(
     () => (state.profile ? validateProfile(state.profile) : {}),
@@ -89,6 +123,7 @@ function AppShell() {
   const handleModeChange = useCallback(
     (nextMode: AppMode) => {
       setModeNotice(null);
+      setDrawerOpen(false);
       dispatch({ type: 'SET_MODE', mode: nextMode });
       writeModeToUrl(nextMode);
     },
@@ -279,7 +314,9 @@ function AppShell() {
     : 'Scale 1 : —';
 
   return (
-    <Sheet
+    <>
+      <Loader boot={state.boot} profileName={state.profile?.name} />
+      <Sheet
       mode={state.mode}
       profileName={state.profile?.name ?? 'Awaiting evaluation'}
       presetName={presetName}
@@ -320,28 +357,46 @@ function AppShell() {
         </div>
       ) : (
         <div key="blueprint" className="mode-panel blueprint">
-          <InputPanel
-            presets={state.presets}
-            activePresetId={state.activePresetId}
-            profile={state.profile}
-            errors={profileErrors}
-            criteria={state.pathwaysMeta?.criteria ?? []}
-            weights={state.weights}
-            method={state.method}
-            onSelectPreset={(presetId) => dispatch({ type: 'SELECT_PRESET', presetId })}
-            onProfileChange={(patch) => dispatch({ type: 'UPDATE_PROFILE', patch })}
-            onWeightChange={(criterion, value) =>
-              dispatch({ type: 'UPDATE_WEIGHT', criterion, value })
-            }
-            onResetWeights={() => dispatch({ type: 'RESET_WEIGHTS' })}
-            onMethodChange={(method) => dispatch({ type: 'SET_METHOD', method })}
-          />
+          {drawerOpen ? (
+            <div
+              className="input-drawer-backdrop"
+              role="presentation"
+              onClick={closeDrawer}
+            />
+          ) : null}
+          <div
+            id="blueprint-input-drawer"
+            className={`input-drawer${drawerOpen ? ' is-open' : ''}`}
+          >
+            <InputPanel
+              presets={state.presets}
+              activePresetId={state.activePresetId}
+              profile={state.profile}
+              errors={profileErrors}
+              criteria={state.pathwaysMeta?.criteria ?? []}
+              weights={state.weights}
+              method={state.method}
+              onSelectPreset={(presetId) => dispatch({ type: 'SELECT_PRESET', presetId })}
+              onProfileChange={(patch) => dispatch({ type: 'UPDATE_PROFILE', patch })}
+              onWeightChange={(criterion, value) =>
+                dispatch({ type: 'UPDATE_WEIGHT', criterion, value })
+              }
+              onResetWeights={() => dispatch({ type: 'RESET_WEIGHTS' })}
+              onMethodChange={(method) => dispatch({ type: 'SET_METHOD', method })}
+              onCloseDrawer={closeDrawer}
+              drawerCloseRef={drawerCloseRef}
+            />
+          </div>
 
           <section className="blueprint__main" aria-label="Blueprint workspace">
             <div className="blueprint__headline">
               <div>
                 <h1 className="type-serif-32">Sludge decision sheet</h1>
-                <p className="type-small blueprint__winner-line" aria-live="polite">
+                <p
+                  className="type-small blueprint__winner-line"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
                   {winner ? (
                     <>
                       Rank 1:{' '}
@@ -354,6 +409,16 @@ function AppShell() {
                 </p>
               </div>
               <div className="blueprint__dims">
+                <button
+                  ref={drawerToggleRef}
+                  type="button"
+                  className="sheet-btn input-drawer-toggle"
+                  aria-expanded={drawerOpen}
+                  aria-controls="blueprint-input-drawer"
+                  onClick={() => setDrawerOpen((prev) => !prev)}
+                >
+                  {drawerOpen ? 'Hide inputs' : 'Inputs & weights'}
+                </button>
                 {isEvaluating ? (
                   <span className="type-eyebrow blueprint__status">Evaluating…</span>
                 ) : null}
@@ -437,6 +502,7 @@ function AppShell() {
         />
       ) : null}
     </Sheet>
+    </>
   );
 }
 

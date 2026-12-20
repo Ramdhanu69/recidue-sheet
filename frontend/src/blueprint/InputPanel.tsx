@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import type { CriterionInfo, Industry, Method, Metals, PresetOut, Profile } from '../api/types';
 import {
   INDUSTRIES,
@@ -22,6 +22,8 @@ export interface InputPanelProps {
   onWeightChange: (criterionId: string, value: number) => void;
   onResetWeights: () => void;
   onMethodChange: (method: Method) => void;
+  onCloseDrawer?: () => void;
+  drawerCloseRef?: RefObject<HTMLButtonElement>;
 }
 
 type DraftMap = Record<string, string>;
@@ -64,6 +66,8 @@ export function InputPanel({
   onWeightChange,
   onResetWeights,
   onMethodChange,
+  onCloseDrawer,
+  drawerCloseRef,
 }: InputPanelProps) {
   const [drafts, setDrafts] = useState<DraftMap>(() => (profile ? profileToDrafts(profile) : {}));
 
@@ -108,6 +112,19 @@ export function InputPanel({
 
   return (
     <aside className="input-panel" aria-label="Sludge profile and weights">
+      {onCloseDrawer ? (
+        <div className="input-panel__drawer-head">
+          <span className="type-eyebrow input-panel__heading">Inputs &amp; weights</span>
+          <button
+            ref={drawerCloseRef}
+            type="button"
+            className="sheet-btn"
+            onClick={onCloseDrawer}
+          >
+            Close
+          </button>
+        </div>
+      ) : null}
       <div className="input-panel__section">
         <h2 className="type-eyebrow input-panel__heading">Presets</h2>
         <div className="preset-chips" role="group" aria-label="Sludge presets">
