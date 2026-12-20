@@ -1,10 +1,25 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.data_loader import CRITERIA_META, load_pathways_data, load_presets_data
-from app.models import HealthOut, PathwayInfo, PathwaysOut, PresetOut
+from app.engine import evaluate
+from app.engine.sensitivity import sensitivity
+from app.export_xlsx import export_xlsx_bytes
+from app.models import (
+    EvaluateRequest,
+    EvaluateResponse,
+    HealthOut,
+    PathwayInfo,
+    PathwaysOut,
+    PresetOut,
+    SensitivityResponse,
+)
 
 app = FastAPI(title="EVS Industrial Sludge Decision-Support API")
+
+_XLSX_MEDIA_TYPE = (
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,4 +55,28 @@ def pathways() -> PathwaysOut:
         ],
         criteria=CRITERIA_META,
         default_weights=data["default_weights"],
+    )
+
+
+@app.post("/api/evaluate", response_model=EvaluateResponse)
+def evaluate_route(req: EvaluateRequest) -> EvaluateResponse:
+    result = evaluate(req.profile, req.weights, req.method, load_pathways_data())
+    return EvaluateResponse.model_validate(result)
+
+
+@app.post("/api/sensitivity", response_model=SensitivityResponse)
+def sensitivity_route(req: EvaluateRequest) -> SensitivityResponse:
+    result = sensitivity(req.profile, req.weights, req.method, load_pathways_data())
+    return SensitivityResponse.model_validate(result)
+
+
+@app.post("/api/export/xlsx")
+def export_xlsx_route(req: EvaluateRequest) -> Response:
+    content = export_xlsx_bytes(
+        req.profile, req.weights, req.method, load_pathways_data()
+    )
+    return Response(
+        content=content,
+        media_type=_XLSX_MEDIA_TYPE,
+        headers={"Content-Disposition": "attachment; filename=sludge-model.xlsx"},
     )
