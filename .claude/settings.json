@@ -1,0 +1,5 @@
+{
+  "permissions": { "allow": ["Edit", "Write", "Bash"], "deny": ["Bash(git push:*)"] },
+  "attribution": { "commit": "", "pr": "" },
+  "includeCoAuthoredBy": false
+}
