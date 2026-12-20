@@ -1,0 +1,105 @@
+{
+  "method": "wsm",
+  "winner": "secured_landfill",
+  "weights": {
+    "cost_total_inr_yr": 0.25,
+    "net_ghg_tco2e_yr": 0.15,
+    "residue_t_yr": 0.1,
+    "env_risk": 0.1,
+    "recovery": 0.15,
+    "compliance": 0.15,
+    "maturity": 0.05,
+    "risk": 0.05
+  },
+  "summary": {
+    "wet_t": 600.0,
+    "dry_t": 150.0,
+    "inert_frac": 0.94
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "pathway": "secured_landfill",
+      "label": "Secured landfill (after stabilisation)",
+      "score": 1.0,
+      "score_wsm": 1.0,
+      "score_topsis": 1.0,
+      "criteria": {
+        "cost_total_inr_yr": 2460000.0,
+        "net_ghg_tco2e_yr": 15.0,
+        "residue_t_yr": 172.5,
+        "env_risk": 3.0,
+        "recovery": 1.0,
+        "compliance": 3.0,
+        "maturity": 5.0,
+        "risk": 2.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 1.0,
+        "net_ghg_tco2e_yr": 1.0,
+        "residue_t_yr": 1.0,
+        "env_risk": 1.0,
+        "recovery": 1.0,
+        "compliance": 1.0,
+        "maturity": 1.0,
+        "risk": 1.0
+      },
+      "mass_balance": {
+        "wet_t": 600.0,
+        "dry_t": 150.0,
+        "final_moisture_pct": 75.0,
+        "received_t": 600.0,
+        "water_removed_t": 0.0,
+        "residue_t_yr": 172.5,
+        "energy_mwh_yr": 0.0
+      },
+      "cost": {
+        "pretreat": 0.0,
+        "processing": 2100000.0,
+        "haul": 360000.0,
+        "revenue": 0.0,
+        "total": 2460000.0,
+        "per_wet_t": 4100.0
+      },
+      "notes": []
+    }
+  ],
+  "rejected": [
+    {
+      "pathway": "incineration",
+      "label": "Incineration",
+      "gate": "organic_pct_min",
+      "reason": "Organic content 6% is below minimum 20%"
+    },
+    {
+      "pathway": "cement_coprocessing",
+      "label": "Cement kiln co-processing",
+      "gate": "cv_dry_min",
+      "reason": "Dry calorific value 0 kcal/kg is below minimum 2500 kcal/kg"
+    },
+    {
+      "pathway": "anaerobic_digestion",
+      "label": "Anaerobic digestion",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway; Organic content 6% is below minimum 40%; Sludge quantity 600 t/yr is below minimum 1000 t/yr; Heavy metal limits exceeded: CD 60 mg/kg > 5 mg/kg, CR 18000 mg/kg > 50 mg/kg, CU 7000 mg/kg > 300 mg/kg, NI 9000 mg/kg > 50 mg/kg, PB 400 mg/kg > 100 mg/kg, ZN 14000 mg/kg > 1000 mg/kg"
+    },
+    {
+      "pathway": "composting",
+      "label": "Composting / land application",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway; Heavy metal limits exceeded: CD 60 mg/kg > 5 mg/kg, CR 18000 mg/kg > 50 mg/kg, CU 7000 mg/kg > 300 mg/kg, NI 9000 mg/kg > 50 mg/kg, PB 400 mg/kg > 100 mg/kg, ZN 14000 mg/kg > 1000 mg/kg"
+    },
+    {
+      "pathway": "brick_reuse",
+      "label": "Brick / construction-material reuse",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway"
+    },
+    {
+      "pathway": "pyrolysis",
+      "label": "Pyrolysis / gasification",
+      "gate": "organic_pct_min",
+      "reason": "Organic content 6% is below minimum 35%; Dry calorific value 0 kcal/kg is below minimum 2000 kcal/kg"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "method": "wsm",
+  "winner": "anaerobic_digestion",
+  "weights": {
+    "cost_total_inr_yr": 0.25,
+    "net_ghg_tco2e_yr": 0.15,
+    "residue_t_yr": 0.1,
+    "env_risk": 0.1,
+    "recovery": 0.15,
+    "compliance": 0.15,
+    "maturity": 0.05,
+    "risk": 0.05
+  },
+  "summary": {
+    "wet_t": 1200.0,
+    "dry_t": 216.00000000000006,
+    "inert_frac": 0.21999999999999997
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "pathway": "anaerobic_digestion",
+      "label": "Anaerobic digestion",
+      "score": 0.8267028985507245,
+      "score_wsm": 0.8267028985507245,
+      "score_topsis": 0.8934197163128581,
+      "criteria": {
+        "cost_total_inr_yr": 1389.5999999998603,
+        "net_ghg_tco2e_yr": -220.817664,
+        "residue_t_yr": 47.52000000000001,
+        "env_risk": 1.0,
+        "recovery": 4.0,
+        "compliance": 4.0,
+        "maturity": 4.0,
+        "risk": 3.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 1.0,
+        "net_ghg_tco2e_yr": 1.0,
+        "residue_t_yr": 0.808695652173913,
+        "env_risk": 1.0,
+        "recovery": 0.75,
+        "compliance": 0.5,
+        "maturity": 0.6666666666666666,
+        "risk": 0.5
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 82.0,
+        "received_t": 1200.0,
+        "water_removed_t": 0.0,
+        "residue_t_yr": 47.52000000000001,
+        "energy_mwh_yr": 316.52208
+      },
+      "cost": {
+        "pretreat": 0.0,
+        "processing": 1440000.0,
+        "haul": 144000.0,
+        "revenue": 1582610.4000000001,
+        "total": 1389.5999999998603,
+        "per_wet_t": 1.1579999999998836
+      },
+      "notes": []
+    },
+    {
+      "rank": 2,
+      "pathway": "cement_coprocessing",
+      "label": "Cement kiln co-processing",
+      "score": 0.7864851310156931,
+      "score_wsm": 0.7864851310156931,
+      "score_topsis": 0.7238749090089938,
+      "criteria": {
+        "cost_total_inr_yr": 1167233.7600000002,
+        "net_ghg_tco2e_yr": -85.63501440000002,
+        "residue_t_yr": 0.0,
+        "env_risk": 2.0,
+        "recovery": 5.0,
+        "compliance": 5.0,
+        "maturity": 4.0,
+        "risk": 3.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.7421135935575381,
+        "net_ghg_tco2e_yr": 0.6174893286198349,
+        "residue_t_yr": 1.0,
+        "env_risk": 0.5,
+        "recovery": 1.0,
+        "compliance": 1.0,
+        "maturity": 0.6666666666666666,
+        "risk": 0.5
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 25.0,
+        "received_t": 288.00000000000006,
+        "water_removed_t": 912.0,
+        "residue_t_yr": 0.0,
+        "energy_mwh_yr": 633.04416
+      },
+      "cost": {
+        "pretreat": 1224000.0000000005,
+        "processing": 720000.0000000001,
+        "haul": 172800.00000000006,
+        "revenue": 949566.2400000001,
+        "total": 1167233.7600000002,
+        "per_wet_t": 972.6948000000002
+      },
+      "notes": [
+        "recovery score changed from 4 to 5: dry calorific value 4200 kcal/kg >= 3500 kcal/kg"
+      ]
+    },
+    {
+      "rank": 3,
+      "pathway": "pyrolysis",
+      "label": "Pyrolysis / gasification",
+      "score": 0.5953622573700409,
+      "score_wsm": 0.5953622573700409,
+      "score_topsis": 0.7544157178773107,
+      "criteria": {
+        "cost_total_inr_yr": 1291296.9600000007,
+        "net_ghg_tco2e_yr": -187.42060800000004,
+        "residue_t_yr": 47.52000000000001,
+        "env_risk": 2.0,
+        "recovery": 5.0,
+        "compliance": 3.0,
+        "maturity": 2.0,
+        "risk": 4.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.7146706351266681,
+        "net_ghg_tco2e_yr": 0.9055002224732176,
+        "residue_t_yr": 0.808695652173913,
+        "env_risk": 0.5,
+        "recovery": 1.0,
+        "compliance": 0.0,
+        "maturity": 0.0,
+        "risk": 0.0
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 20.0,
+        "received_t": 270.00000000000006,
+        "water_removed_t": 930.0,
+        "residue_t_yr": 47.52000000000001,
+        "energy_mwh_yr": 369.27576000000005
+      },
+      "cost": {
+        "pretreat": 1251000.0000000005,
+        "processing": 1485000.0000000002,
+        "haul": 32400.000000000007,
+        "revenue": 1477103.0400000003,
+        "total": 1291296.9600000007,
+        "per_wet_t": 1076.0808000000006
+      },
+      "notes": [
+        "recovery score changed from 4 to 5: dry calorific value 4200 kcal/kg >= 3500 kcal/kg"
+      ]
+    },
+    {
+      "rank": 4,
+      "pathway": "composting",
+      "label": "Composting / land application",
+      "score": 0.4966192788563137,
+      "score_wsm": 0.4966192788563137,
+      "score_topsis": 0.5174259328521225,
+      "criteria": {
+        "cost_total_inr_yr": 1321200.0000000005,
+        "net_ghg_tco2e_yr": 86.40000000000003,
+        "residue_t_yr": 0.0,
+        "env_risk": 2.0,
+        "recovery": 3.0,
+        "compliance": 3.0,
+        "maturity": 5.0,
+        "risk": 3.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.7080560396327856,
+        "net_ghg_tco2e_yr": 0.13070179298744858,
+        "residue_t_yr": 1.0,
+        "env_risk": 0.5,
+        "recovery": 0.5,
+        "compliance": 0.0,
+        "maturity": 1.0,
+        "risk": 0.5
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 60.0,
+        "received_t": 540.0000000000001,
+        "water_removed_t": 659.9999999999999,
+        "residue_t_yr": 0.0,
+        "energy_mwh_yr": 0.0
+      },
+      "cost": {
+        "pretreat": 846000.0000000002,
+        "processing": 540000.0000000001,
+        "haul": 64800.000000000015,
+        "revenue": 129600.00000000003,
+        "total": 1321200.0000000005,
+        "per_wet_t": 1101.0000000000005
+      },
+      "notes": []
+    },
+    {
+      "rank": 5,
+      "pathway": "incineration",
+      "label": "Incineration",
+      "score": 0.3308695652173913,
+      "score_wsm": 0.3308695652173913,
+      "score_topsis": 0.26501780191632407,
+      "criteria": {
+        "cost_total_inr_yr": 4522155.840000001,
+        "net_ghg_tco2e_yr": 132.59116800000004,
+        "residue_t_yr": 47.52000000000001,
+        "env_risk": 3.0,
+        "recovery": 3.0,
+        "compliance": 4.0,
+        "maturity": 5.0,
+        "risk": 2.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.0,
+        "net_ghg_tco2e_yr": 0.0,
+        "residue_t_yr": 0.808695652173913,
+        "env_risk": 0.0,
+        "recovery": 0.5,
+        "compliance": 0.5,
+        "maturity": 1.0,
+        "risk": 1.0
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 50.0,
+        "received_t": 432.0000000000001,
+        "water_removed_t": 767.9999999999999,
+        "residue_t_yr": 47.52000000000001,
+        "energy_mwh_yr": 158.26104
+      },
+      "cost": {
+        "pretreat": 1008000.0000000001,
+        "processing": 3888000.000000001,
+        "haul": 259200.0000000001,
+        "revenue": 633044.16,
+        "total": 4522155.840000001,
+        "per_wet_t": 3768.4632000000006
+      },
+      "notes": [
+        "recovery score changed from 2 to 3: dry calorific value 4200 kcal/kg >= 3500 kcal/kg"
+      ]
+    },
+    {
+      "rank": 6,
+      "pathway": "secured_landfill",
+      "label": "Secured landfill (after stabilisation)",
+      "score": 0.18138154706383663,
+      "score_wsm": 0.18138154706383663,
+      "score_topsis": 0.20530073095155388,
+      "criteria": {
+        "cost_total_inr_yr": 3902400.000000001,
+        "net_ghg_tco2e_yr": 21.60000000000001,
+        "residue_t_yr": 248.40000000000003,
+        "env_risk": 3.0,
+        "recovery": 1.0,
+        "compliance": 3.0,
+        "maturity": 5.0,
+        "risk": 2.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.13709088395599053,
+        "net_ghg_tco2e_yr": 0.3140588404989268,
+        "residue_t_yr": 0.0,
+        "env_risk": 0.0,
+        "recovery": 0.0,
+        "compliance": 0.0,
+        "maturity": 1.0,
+        "risk": 1.0
+      },
+      "mass_balance": {
+        "wet_t": 1200.0,
+        "dry_t": 216.00000000000006,
+        "final_moisture_pct": 75.0,
+        "received_t": 864.0000000000002,
+        "water_removed_t": 335.9999999999998,
+        "residue_t_yr": 248.40000000000003,
+        "energy_mwh_yr": 0.0
+      },
+      "cost": {
+        "pretreat": 360000.0,
+        "processing": 3024000.000000001,
+        "haul": 518400.0000000002,
+        "revenue": 0.0,
+        "total": 3902400.000000001,
+        "per_wet_t": 3252.000000000001
+      },
+      "notes": []
+    }
+  ],
+  "rejected": [
+    {
+      "pathway": "brick_reuse",
+      "label": "Brick / construction-material reuse",
+      "gate": "organic_pct_max",
+      "reason": "Organic content 78% exceeds maximum 35%"
+    }
+  ]
+}

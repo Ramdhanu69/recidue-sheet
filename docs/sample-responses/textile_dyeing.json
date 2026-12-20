@@ -1,0 +1,225 @@
+{
+  "method": "wsm",
+  "winner": "cement_coprocessing",
+  "weights": {
+    "cost_total_inr_yr": 0.25,
+    "net_ghg_tco2e_yr": 0.15,
+    "residue_t_yr": 0.1,
+    "env_risk": 0.1,
+    "recovery": 0.15,
+    "compliance": 0.15,
+    "maturity": 0.05,
+    "risk": 0.05
+  },
+  "summary": {
+    "wet_t": 2500.0,
+    "dry_t": 499.9999999999999,
+    "inert_frac": 0.48
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "pathway": "cement_coprocessing",
+      "label": "Cement kiln co-processing",
+      "score": 0.9148006209732112,
+      "score_wsm": 0.9148006209732112,
+      "score_topsis": 0.7915997079272117,
+      "criteria": {
+        "cost_total_inr_yr": 3246616.666666666,
+        "net_ghg_tco2e_yr": -55.87800000000004,
+        "residue_t_yr": 0.0,
+        "env_risk": 2.0,
+        "recovery": 4.0,
+        "compliance": 5.0,
+        "maturity": 4.0,
+        "risk": 3.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 1.0,
+        "net_ghg_tco2e_yr": 0.7097819175991862,
+        "residue_t_yr": 1.0,
+        "env_risk": 1.0,
+        "recovery": 1.0,
+        "compliance": 1.0,
+        "maturity": 0.6666666666666666,
+        "risk": 0.5
+      },
+      "mass_balance": {
+        "wet_t": 2500.0,
+        "dry_t": 499.9999999999999,
+        "final_moisture_pct": 25.0,
+        "received_t": 666.6666666666665,
+        "water_removed_t": 1833.3333333333335,
+        "residue_t_yr": 0.0,
+        "energy_mwh_yr": 1046.6999999999998
+      },
+      "cost": {
+        "pretreat": 2749999.9999999995,
+        "processing": 1666666.6666666663,
+        "haul": 399999.99999999994,
+        "revenue": 1570049.9999999998,
+        "total": 3246616.666666666,
+        "per_wet_t": 1298.6466666666663
+      },
+      "notes": []
+    },
+    {
+      "rank": 2,
+      "pathway": "pyrolysis",
+      "label": "Pyrolysis / gasification",
+      "score": 0.6872171356519706,
+      "score_wsm": 0.6872171356519706,
+      "score_topsis": 0.8083245268761027,
+      "criteria": {
+        "cost_total_inr_yr": 3882699.9999999986,
+        "net_ghg_tco2e_yr": -238.46000000000004,
+        "residue_t_yr": 239.99999999999994,
+        "env_risk": 2.0,
+        "recovery": 4.0,
+        "compliance": 3.0,
+        "maturity": 2.0,
+        "risk": 4.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.915825064347013,
+        "net_ghg_tco2e_yr": 1.0,
+        "residue_t_yr": 0.5826086956521739,
+        "env_risk": 1.0,
+        "recovery": 1.0,
+        "compliance": 0.0,
+        "maturity": 0.0,
+        "risk": 0.0
+      },
+      "mass_balance": {
+        "wet_t": 2500.0,
+        "dry_t": 499.9999999999999,
+        "final_moisture_pct": 20.0,
+        "received_t": 624.9999999999998,
+        "water_removed_t": 1875.0000000000002,
+        "residue_t_yr": 239.99999999999994,
+        "energy_mwh_yr": 610.5749999999999
+      },
+      "cost": {
+        "pretreat": 2812500.0,
+        "processing": 3437499.9999999986,
+        "haul": 74999.99999999997,
+        "revenue": 2442299.9999999995,
+        "total": 3882699.9999999986,
+        "per_wet_t": 1553.0799999999995
+      },
+      "notes": []
+    },
+    {
+      "rank": 3,
+      "pathway": "incineration",
+      "label": "Incineration",
+      "score": 0.28326086956521734,
+      "score_wsm": 0.28326086956521734,
+      "score_topsis": 0.20525396425990797,
+      "criteria": {
+        "cost_total_inr_yr": 10803299.999999998,
+        "net_ghg_tco2e_yr": 390.6599999999999,
+        "residue_t_yr": 239.99999999999994,
+        "env_risk": 3.0,
+        "recovery": 2.0,
+        "compliance": 4.0,
+        "maturity": 5.0,
+        "risk": 2.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.0,
+        "net_ghg_tco2e_yr": 0.0,
+        "residue_t_yr": 0.5826086956521739,
+        "env_risk": 0.0,
+        "recovery": 0.3333333333333333,
+        "compliance": 0.5,
+        "maturity": 1.0,
+        "risk": 1.0
+      },
+      "mass_balance": {
+        "wet_t": 2500.0,
+        "dry_t": 499.9999999999999,
+        "final_moisture_pct": 50.0,
+        "received_t": 999.9999999999998,
+        "water_removed_t": 1500.0000000000002,
+        "residue_t_yr": 239.99999999999994,
+        "energy_mwh_yr": 261.67499999999995
+      },
+      "cost": {
+        "pretreat": 2250000.0,
+        "processing": 8999999.999999998,
+        "haul": 599999.9999999998,
+        "revenue": 1046699.9999999998,
+        "total": 10803299.999999998,
+        "per_wet_t": 4321.32
+      },
+      "notes": []
+    },
+    {
+      "rank": 4,
+      "pathway": "secured_landfill",
+      "label": "Secured landfill (after stabilisation)",
+      "score": 0.24253625269087298,
+      "score_wsm": 0.24253625269087298,
+      "score_topsis": 0.39339204146688556,
+      "criteria": {
+        "cost_total_inr_yr": 8949999.999999998,
+        "net_ghg_tco2e_yr": 49.99999999999999,
+        "residue_t_yr": 574.9999999999998,
+        "env_risk": 3.0,
+        "recovery": 1.0,
+        "compliance": 3.0,
+        "maturity": 5.0,
+        "risk": 2.0
+      },
+      "normalised": {
+        "cost_total_inr_yr": 0.24525309825077585,
+        "net_ghg_tco2e_yr": 0.5414865208545269,
+        "residue_t_yr": 0.0,
+        "env_risk": 0.0,
+        "recovery": 0.0,
+        "compliance": 0.0,
+        "maturity": 1.0,
+        "risk": 1.0
+      },
+      "mass_balance": {
+        "wet_t": 2500.0,
+        "dry_t": 499.9999999999999,
+        "final_moisture_pct": 75.0,
+        "received_t": 1999.9999999999995,
+        "water_removed_t": 500.00000000000045,
+        "residue_t_yr": 574.9999999999998,
+        "energy_mwh_yr": 0.0
+      },
+      "cost": {
+        "pretreat": 750000.0,
+        "processing": 6999999.999999998,
+        "haul": 1199999.9999999995,
+        "revenue": 0.0,
+        "total": 8949999.999999998,
+        "per_wet_t": 3579.999999999999
+      },
+      "notes": []
+    }
+  ],
+  "rejected": [
+    {
+      "pathway": "anaerobic_digestion",
+      "label": "Anaerobic digestion",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway; Heavy metal limits exceeded: CR 300 mg/kg > 50 mg/kg, NI 60 mg/kg > 50 mg/kg"
+    },
+    {
+      "pathway": "composting",
+      "label": "Composting / land application",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway; Heavy metal limits exceeded: CR 300 mg/kg > 50 mg/kg, NI 60 mg/kg > 50 mg/kg"
+    },
+    {
+      "pathway": "brick_reuse",
+      "label": "Brick / construction-material reuse",
+      "gate": "reject_hazardous",
+      "reason": "Sludge is classified as hazardous and is not accepted by this pathway; Organic content 52% exceeds maximum 35%"
+    }
+  ]
+}
