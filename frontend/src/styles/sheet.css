@@ -1,0 +1,331 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--plaster);
+  color: var(--ink);
+}
+
+.sheet {
+  --sheet-bg: var(--plaster);
+  --sheet-fg: var(--ink);
+  --sheet-fg-muted: var(--ink-64);
+  --sheet-fg-subtle: var(--ink-46);
+  --sheet-line: var(--line);
+  --sheet-line-soft: var(--line-soft);
+  --sheet-crop: var(--ink-46);
+
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--sheet-bg);
+  color: var(--sheet-fg);
+  border-radius: var(--radius);
+  transition:
+    background-color var(--motion-slow) var(--ease-out),
+    color var(--motion-slow) var(--ease-out);
+}
+
+.sheet--implementation {
+  --sheet-bg: var(--night);
+  --sheet-fg: var(--paper-ink);
+  --sheet-fg-muted: var(--paper-ink-64);
+  --sheet-fg-subtle: var(--paper-ink-46);
+  --sheet-line: var(--night-line);
+  --sheet-line-soft: var(--night-line-soft);
+  --sheet-crop: var(--paper-ink-46);
+}
+
+.sheet__grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--sheet-line-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sheet-line-soft) 1px, transparent 1px),
+    linear-gradient(to right, var(--sheet-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sheet-line) 1px, transparent 1px);
+  background-size:
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major);
+  background-position: -1px -1px;
+}
+
+.corners {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.corner-mark {
+  position: absolute;
+  width: var(--crop-size);
+  height: var(--crop-size);
+  color: var(--sheet-crop);
+}
+
+.corner-mark--tl {
+  top: var(--crop-inset);
+  left: var(--crop-inset);
+}
+
+.corner-mark--tr {
+  top: var(--crop-inset);
+  right: var(--crop-inset);
+}
+
+.corner-mark--bl {
+  bottom: var(--crop-inset);
+  left: var(--crop-inset);
+}
+
+.corner-mark--br {
+  bottom: var(--crop-inset);
+  right: var(--crop-inset);
+}
+
+.sheet__frame {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sheet-pad);
+  gap: 24px;
+}
+
+.sheet__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sheet-line);
+}
+
+.sheet__header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title-block {
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--sheet-line);
+  background-color: transparent;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.title-block__eyebrow {
+  color: var(--sheet-fg-muted);
+  white-space: nowrap;
+}
+
+.title-block__profile {
+  color: var(--sheet-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-info {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  color: var(--sheet-fg-muted);
+}
+
+.sheet-info__primary {
+  color: var(--sheet-fg);
+}
+
+.sheet__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+
+.sheet__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sheet-line);
+}
+
+.sheet__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sheet__readout-label {
+  color: var(--sheet-fg-muted);
+}
+
+.sheet__readout-value {
+  color: var(--sheet-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet__footer-extra {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.dimension {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sheet-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dimension--accent {
+  color: var(--verdigris-text);
+}
+
+.sheet--implementation .dimension--accent {
+  color: var(--verdigris);
+}
+
+.dimension--vertical {
+  flex-direction: column;
+}
+
+.dimension__line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.dimension--horizontal .dimension__line {
+  height: 1px;
+  width: var(--dim-length, 72px);
+}
+
+.dimension--vertical .dimension__line {
+  width: 1px;
+  height: var(--dim-length, 56px);
+}
+
+.dimension__line::before,
+.dimension__line::after {
+  content: "";
+  position: absolute;
+  background-color: currentColor;
+}
+
+.dimension--horizontal .dimension__line::before,
+.dimension--horizontal .dimension__line::after {
+  width: 1px;
+  height: 9px;
+}
+
+.dimension--horizontal .dimension__line::before {
+  left: 0;
+}
+
+.dimension--horizontal .dimension__line::after {
+  right: 0;
+}
+
+.dimension--vertical .dimension__line::before,
+.dimension--vertical .dimension__line::after {
+  height: 1px;
+  width: 9px;
+}
+
+.dimension--vertical .dimension__line::before {
+  top: 0;
+}
+
+.dimension--vertical .dimension__line::after {
+  bottom: 0;
+}
+
+.dimension__label {
+  white-space: nowrap;
+}
+
+.hatch-reject {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    var(--reject) 5px,
+    var(--reject) 6px
+  );
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sheet-pad: 20px;
+  }
+
+  .sheet__header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sheet__header-center {
+    grid-column: 1 / -1;
+    order: 3;
+    justify-content: flex-start;
+  }
+
+  .sheet__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sheet__footer-extra {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --sheet-pad: 16px;
+  }
+
+  .sheet__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet-info {
+    justify-self: start;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .sheet__readout-value {
+    font-size: 54px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+}

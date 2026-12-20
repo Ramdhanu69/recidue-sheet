@@ -1,0 +1,46 @@
+:root {
+  --plaster: rgb(238, 235, 228);
+  --surface: rgb(248, 246, 241);
+  --ink: rgb(20, 22, 25);
+  --ink-64: rgba(20, 22, 25, 0.64);
+  --ink-46: rgba(20, 22, 25, 0.46);
+  --line: rgba(20, 22, 25, 0.12);
+  --line-soft: rgba(20, 22, 25, 0.06);
+  --verdigris: rgb(23, 128, 109);
+  --verdigris-text: rgb(15, 107, 90);
+  --verdigris-wash: rgba(23, 128, 109, 0.10);
+  --night: rgb(16, 24, 38);
+  --reject: rgba(20, 22, 25, 0.30);
+
+  --paper-ink: rgb(248, 246, 241);
+  --paper-ink-64: rgba(248, 246, 241, 0.64);
+  --paper-ink-46: rgba(248, 246, 241, 0.46);
+  --night-line: rgba(248, 246, 241, 0.10);
+  --night-line-soft: rgba(248, 246, 241, 0.05);
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "General Sans", system-ui, -apple-system, sans-serif;
+
+  --grid-minor: 40px;
+  --grid-major: 200px;
+
+  --radius: 0px;
+  --radius-pill: 9999px;
+
+  --sheet-pad: 28px;
+  --crop-size: 16px;
+  --crop-inset: 12px;
+
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
