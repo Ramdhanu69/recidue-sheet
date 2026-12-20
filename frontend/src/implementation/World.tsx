@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatScore } from '../lib/format';
 import { getWinner } from '../lib/rank';
 import { useStore } from '../state/store';
-import { accessibleName, labelLines } from './labels';
+import {
+  accessibleName,
+  DEFAULT_LABEL_HEIGHT,
+  DEFAULT_LABEL_WIDTH,
+  labelLines,
+  resolveLabelCollisions,
+  type LabelBox,
+} from './labels';
 import {
   createWorldScene,
   derivePlantVisuals,
@@ -47,10 +54,33 @@ export default function World({ onBackToBlueprint, onUnavailable }: WorldProps) 
     }
 
     function applyLabels(frames: LabelFrame[]): void {
+      const entries: Array<{ frame: LabelFrame; el: HTMLDivElement }> = [];
+      const visibleBoxes: LabelBox[] = [];
+
       for (const frame of frames) {
         const el = labelRefs.current.get(frame.pathway);
         if (!el) continue;
-        el.style.transform = `translate(${frame.x.toFixed(1)}px, ${frame.y.toFixed(1)}px)`;
+        entries.push({ frame, el });
+        if (!frame.visible) continue;
+        const priority = el.classList.contains('world-label--winner')
+          ? 0
+          : el.classList.contains('world-label--feasible')
+            ? 1
+            : 2;
+        visibleBoxes.push({
+          pathway: frame.pathway,
+          x: frame.x,
+          y: frame.y,
+          width: el.offsetWidth > 0 ? el.offsetWidth : DEFAULT_LABEL_WIDTH,
+          height: el.offsetHeight > 0 ? el.offsetHeight : DEFAULT_LABEL_HEIGHT,
+          priority,
+        });
+      }
+
+      const adjustedY = resolveLabelCollisions(visibleBoxes);
+      for (const { frame, el } of entries) {
+        const y = adjustedY.get(frame.pathway) ?? frame.y;
+        el.style.transform = `translate(${frame.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         el.style.visibility = frame.visible ? 'visible' : 'hidden';
       }
     }

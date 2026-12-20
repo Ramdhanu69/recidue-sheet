@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { accessibleName, facesCamera, labelLines, projectToScreen } from '../src/implementation/labels';
+import {
+  accessibleName,
+  facesCamera,
+  labelLines,
+  projectToScreen,
+  resolveLabelCollisions,
+  type LabelBox,
+} from '../src/implementation/labels';
 import { derivePlantVisuals, type Vec3 } from '../src/implementation/scene';
 import { foodFixture } from './fixtures';
 
@@ -93,5 +100,76 @@ describe('label text', () => {
     expect(accessibleName(rejected)).toBe(
       'Brick / construction-material reuse, rejected at gate organic_pct_max: Organic content 78% exceeds maximum 35%',
     );
+  });
+});
+
+describe('resolveLabelCollisions', () => {
+  function overlaps(a: LabelBox, ay: number, b: LabelBox, by: number): boolean {
+    return a.x < b.x + b.width && b.x < a.x + a.width && ay < by + b.height && by < ay + a.height;
+  }
+
+  it('keeps the winner anchored and shifts overlapping labels vertically', () => {
+    const winner: LabelBox = {
+      pathway: 'secured_landfill',
+      x: 640,
+      y: 330,
+      width: 240,
+      height: 36,
+      priority: 0,
+    };
+    const leftRejected: LabelBox = {
+      pathway: 'brick_reuse',
+      x: 445,
+      y: 350,
+      width: 260,
+      height: 36,
+      priority: 2,
+    };
+    const rightRejected: LabelBox = {
+      pathway: 'anaerobic_digestion',
+      x: 825,
+      y: 300,
+      width: 260,
+      height: 36,
+      priority: 2,
+    };
+
+    const resolved = resolveLabelCollisions([leftRejected, rightRejected, winner]);
+    const wy = resolved.get('secured_landfill')!;
+    const ly = resolved.get('brick_reuse')!;
+    const ry = resolved.get('anaerobic_digestion')!;
+
+    expect(wy).toBe(winner.y);
+    expect(ly).toBeGreaterThanOrEqual(wy + winner.height + 8);
+    expect(ry + rightRejected.height + 8).toBeLessThanOrEqual(wy);
+    expect(overlaps(winner, wy, leftRejected, ly)).toBe(false);
+    expect(overlaps(winner, wy, rightRejected, ry)).toBe(false);
+  });
+
+  it('leaves non-overlapping labels unchanged', () => {
+    const a: LabelBox = { pathway: 'a', x: 100, y: 100, width: 150, height: 36, priority: 0 };
+    const b: LabelBox = { pathway: 'b', x: 400, y: 100, width: 150, height: 36, priority: 2 };
+
+    const resolved = resolveLabelCollisions([a, b]);
+    expect(resolved.get('a')).toBe(100);
+    expect(resolved.get('b')).toBe(100);
+  });
+
+  it('resolves a stack of three colliding labels without any pairwise overlap', () => {
+    const boxes: LabelBox[] = [
+      { pathway: 'winner', x: 200, y: 200, width: 200, height: 36, priority: 0 },
+      { pathway: 'second', x: 210, y: 205, width: 200, height: 36, priority: 1 },
+      { pathway: 'third', x: 220, y: 210, width: 200, height: 36, priority: 2 },
+    ];
+
+    const resolved = resolveLabelCollisions(boxes);
+    expect(resolved.get('winner')).toBe(200);
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        expect(
+          overlaps(boxes[i], resolved.get(boxes[i].pathway)!, boxes[j], resolved.get(boxes[j].pathway)!),
+        ).toBe(false);
+      }
+    }
   });
 });

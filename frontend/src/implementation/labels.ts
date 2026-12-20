@@ -75,3 +75,98 @@ export function accessibleName(visual: PlantVisual): string {
   const base = `Rank ${visual.rank}, ${visual.label}, score ${formatScore(visual.score ?? 0)}`;
   return visual.status === 'winner' ? `${base}, recommended` : base;
 }
+
+export const DEFAULT_LABEL_WIDTH = 220;
+export const DEFAULT_LABEL_HEIGHT = 36;
+export const DEFAULT_LABEL_GAP_X = 6;
+export const DEFAULT_LABEL_GAP_Y = 8;
+
+export interface LabelBox {
+  pathway: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Lower values stay closer to their projected anchor (e.g. 0 for winner). */
+  priority?: number;
+}
+
+export interface LabelCollisionOptions {
+  gapX?: number;
+  gapY?: number;
+}
+
+function boxesOverlap(
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  b: LabelBox,
+  gapX: number,
+  gapY: number,
+): boolean {
+  return (
+    ax < b.x + b.width + gapX &&
+    b.x < ax + aw + gapX &&
+    ay < b.y + b.height + gapY &&
+    b.y < ay + ah + gapY
+  );
+}
+
+/**
+ * Resolves overlapping projected labels by shifting lower-priority labels
+ * vertically while keeping higher-priority ones (e.g. the winner) anchored.
+ * Returns a map of pathway id to adjusted anchor y coordinate.
+ */
+export function resolveLabelCollisions(
+  boxes: readonly LabelBox[],
+  options: LabelCollisionOptions = {},
+): Map<string, number> {
+  const gapX = options.gapX ?? DEFAULT_LABEL_GAP_X;
+  const gapY = options.gapY ?? DEFAULT_LABEL_GAP_Y;
+  const resolved = new Map<string, number>();
+
+  const ordered = [...boxes].sort((a, b) => {
+    const pa = a.priority ?? 1;
+    const pb = b.priority ?? 1;
+    if (pa !== pb) return pa - pb;
+    if (a.y !== b.y) return a.y - b.y;
+    return a.pathway < b.pathway ? -1 : a.pathway > b.pathway ? 1 : 0;
+  });
+
+  const placed: LabelBox[] = [];
+  for (const box of ordered) {
+    const horizontalNeighbors = placed.filter(
+      (other) => box.x < other.x + other.width + gapX && other.x < box.x + box.width + gapX,
+    );
+    const hasOverlap = (candidateY: number): boolean =>
+      horizontalNeighbors.some((other) =>
+        boxesOverlap(box.x, candidateY, box.width, box.height, other, gapX, gapY),
+      );
+
+    let y = box.y;
+    if (hasOverlap(y)) {
+      const candidates: number[] = [];
+      for (const other of horizontalNeighbors) {
+        candidates.push(other.y - box.height - gapY);
+        candidates.push(other.y + other.height + gapY);
+      }
+      let bestY = y;
+      let bestDist = Infinity;
+      for (const candidateY of candidates) {
+        if (hasOverlap(candidateY)) continue;
+        const dist = Math.abs(candidateY - box.y);
+        if (dist < bestDist || (dist === bestDist && candidateY < bestY)) {
+          bestDist = dist;
+          bestY = candidateY;
+        }
+      }
+      y = bestY;
+    }
+
+    placed.push({ ...box, y });
+    resolved.set(box.pathway, y);
+  }
+
+  return resolved;
+}
