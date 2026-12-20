@@ -1,0 +1,169 @@
+.flow {
+  margin: 0;
+}
+
+.flow__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.flow__caption {
+  color: var(--ink-64);
+}
+
+.flow__source {
+  fill: var(--ink);
+}
+
+.flow__source-label {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.flow__dim {
+  fill: none;
+  stroke: var(--ink-64);
+  stroke-width: 1;
+}
+
+.flow__meta {
+  font-size: 12px;
+  fill: var(--ink-64);
+}
+
+.flow__pathway {
+  outline: none;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.flow__pathway--selectable {
+  cursor: pointer;
+}
+
+.flow__hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.flow__pathway:focus-visible .flow__hit {
+  stroke: var(--verdigris);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.flow__link {
+  fill: var(--ink);
+  fill-opacity: 0.12;
+  transition:
+    fill var(--motion-fast) var(--ease-out),
+    fill-opacity var(--motion-fast) var(--ease-out);
+}
+
+.flow__link--water {
+  fill-opacity: 0.07;
+}
+
+.flow__link--added {
+  fill-opacity: 0.2;
+  stroke: var(--ink-46);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+}
+
+.flow__pathway--winner .flow__link {
+  fill-opacity: 0.2;
+}
+
+.flow__node {
+  fill: var(--ink);
+  transition: fill var(--motion-fast) var(--ease-out);
+}
+
+.flow__terminal {
+  fill: var(--ink-64);
+  transition: fill var(--motion-fast) var(--ease-out);
+}
+
+.flow__label {
+  font-size: 14px;
+  fill: var(--ink);
+}
+
+.flow__rank {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.flow__pathway--winner .flow__rank {
+  fill: var(--verdigris-text);
+}
+
+.flow__bracket {
+  fill: none;
+  stroke: var(--verdigris);
+  stroke-width: 1.5;
+}
+
+.flow__out-label {
+  font-size: 12px;
+  fill: var(--ink-64);
+  font-variant-numeric: tabular-nums;
+}
+
+.flow--has-active .flow__pathway:not(.is-active) {
+  opacity: 0.25;
+}
+
+.flow__pathway.is-active .flow__link {
+  fill: var(--verdigris);
+  fill-opacity: 0.55;
+}
+
+.flow__pathway.is-active .flow__node,
+.flow__pathway.is-active .flow__terminal {
+  fill: var(--verdigris);
+}
+
+.flow__pathway--rejected .flow__label {
+  fill: var(--ink-46);
+}
+
+.flow__stub {
+  stroke: var(--reject);
+  stroke-width: 1;
+}
+
+.flow__stub-lead {
+  stroke: var(--reject);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.flow__hatch-bg {
+  fill: var(--surface);
+}
+
+.flow__hatch-line {
+  stroke: var(--reject);
+  stroke-width: 2;
+}
+
+.flow__gate {
+  fill: var(--surface);
+  stroke: var(--ink-46);
+  stroke-width: 1;
+}
+
+.flow__gate-text {
+  font-size: 11px;
+  fill: var(--ink-64);
+}
+
+.flow__reason {
+  font-size: 12px;
+  fill: var(--ink-46);
+}
