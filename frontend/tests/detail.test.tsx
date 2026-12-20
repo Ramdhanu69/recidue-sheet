@@ -65,4 +65,20 @@ describe('Detail component', () => {
     );
     expect(container.firstChild).toBeNull();
   });
+
+  it('moves focus to Close on open and restores focus to opener on close', () => {
+    const opener = document.createElement('button');
+    opener.textContent = 'Open pathway';
+    document.body.appendChild(opener);
+    opener.focus();
+
+    const { rerender } = render(
+      <Detail result={foodFixture} pathwayId="cement_coprocessing" onClose={vi.fn()} />,
+    );
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' }));
+
+    rerender(<Detail result={foodFixture} pathwayId={null} onClose={vi.fn()} />);
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
 });
