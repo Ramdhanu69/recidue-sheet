@@ -1,0 +1,894 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EVS Industrial Sludge Decision-Support API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/presets": {
+      "get": {
+        "summary": "Presets",
+        "operationId": "presets_api_presets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresetOut"
+                  },
+                  "type": "array",
+                  "title": "Response Presets Api Presets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pathways": {
+      "get": {
+        "summary": "Pathways",
+        "operationId": "pathways_api_pathways_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathwaysOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evaluate": {
+      "post": {
+        "summary": "Evaluate Route",
+        "operationId": "evaluate_route_api_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sensitivity": {
+      "post": {
+        "summary": "Sensitivity Route",
+        "operationId": "sensitivity_route_api_sensitivity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/export/xlsx": {
+      "post": {
+        "summary": "Export Xlsx Route",
+        "operationId": "export_xlsx_route_api_export_xlsx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CostOut": {
+        "properties": {
+          "pretreat": {
+            "type": "number",
+            "title": "Pretreat"
+          },
+          "processing": {
+            "type": "number",
+            "title": "Processing"
+          },
+          "haul": {
+            "type": "number",
+            "title": "Haul"
+          },
+          "revenue": {
+            "type": "number",
+            "title": "Revenue"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "per_wet_t": {
+            "type": "number",
+            "title": "Per Wet T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pretreat",
+          "processing",
+          "haul",
+          "revenue",
+          "total",
+          "per_wet_t"
+        ],
+        "title": "CostOut"
+      },
+      "CriterionInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "min",
+              "max"
+            ],
+            "title": "Direction"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "direction",
+          "unit"
+        ],
+        "title": "CriterionInfo"
+      },
+      "EvaluateRequest": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "wsm",
+              "topsis"
+            ],
+            "title": "Method",
+            "default": "wsm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "EvaluateRequest"
+      },
+      "EvaluateResponse": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "wsm",
+              "topsis"
+            ],
+            "title": "Method"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SummaryOut"
+          },
+          "ranking": {
+            "items": {
+              "$ref": "#/components/schemas/RankingEntry"
+            },
+            "type": "array",
+            "title": "Ranking"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedEntry"
+            },
+            "type": "array",
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "winner",
+          "weights",
+          "summary",
+          "ranking",
+          "rejected"
+        ],
+        "title": "EvaluateResponse"
+      },
+      "FlipEvent": {
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "title": "Criterion"
+          },
+          "t": {
+            "type": "number",
+            "title": "T"
+          },
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criterion",
+          "t",
+          "from",
+          "to"
+        ],
+        "title": "FlipEvent"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "title": "HealthOut"
+      },
+      "MassBalanceOut": {
+        "properties": {
+          "wet_t": {
+            "type": "number",
+            "title": "Wet T"
+          },
+          "dry_t": {
+            "type": "number",
+            "title": "Dry T"
+          },
+          "final_moisture_pct": {
+            "type": "number",
+            "title": "Final Moisture Pct"
+          },
+          "received_t": {
+            "type": "number",
+            "title": "Received T"
+          },
+          "water_removed_t": {
+            "type": "number",
+            "title": "Water Removed T"
+          },
+          "residue_t_yr": {
+            "type": "number",
+            "title": "Residue T Yr"
+          },
+          "energy_mwh_yr": {
+            "type": "number",
+            "title": "Energy Mwh Yr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wet_t",
+          "dry_t",
+          "final_moisture_pct",
+          "received_t",
+          "water_removed_t",
+          "residue_t_yr",
+          "energy_mwh_yr"
+        ],
+        "title": "MassBalanceOut"
+      },
+      "Metals": {
+        "properties": {
+          "cr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cr"
+          },
+          "ni": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ni"
+          },
+          "zn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Zn"
+          },
+          "cu": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cu"
+          },
+          "pb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Pb"
+          },
+          "cd": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cr",
+          "ni",
+          "zn",
+          "cu",
+          "pb",
+          "cd"
+        ],
+        "title": "Metals"
+      },
+      "PathwayInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "haul": {
+            "type": "string",
+            "enum": [
+              "common",
+              "local"
+            ],
+            "title": "Haul"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "description",
+          "haul"
+        ],
+        "title": "PathwayInfo"
+      },
+      "PathwaysOut": {
+        "properties": {
+          "pathways": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayInfo"
+            },
+            "type": "array",
+            "title": "Pathways"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionInfo"
+            },
+            "type": "array",
+            "title": "Criteria"
+          },
+          "default_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Default Weights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pathways",
+          "criteria",
+          "default_weights"
+        ],
+        "title": "PathwaysOut"
+      },
+      "PresetOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "description",
+          "profile"
+        ],
+        "title": "PresetOut"
+      },
+      "Profile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "industry": {
+            "type": "string",
+            "enum": [
+              "textile",
+              "tannery",
+              "electroplating",
+              "food",
+              "pharma",
+              "other"
+            ],
+            "title": "Industry"
+          },
+          "quantity_tpa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity Tpa"
+          },
+          "moisture_pct": {
+            "type": "number",
+            "maximum": 99.0,
+            "minimum": 0.0,
+            "title": "Moisture Pct"
+          },
+          "organic_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Organic Pct"
+          },
+          "cv_dry_kcal_kg": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cv Dry Kcal Kg"
+          },
+          "metals_mg_kg": {
+            "$ref": "#/components/schemas/Metals"
+          },
+          "hazardous": {
+            "type": "boolean",
+            "title": "Hazardous"
+          },
+          "haul_distance_km": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Haul Distance Km",
+            "default": 100.0
+          },
+          "local_distance_km": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Local Distance Km",
+            "default": 20.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "industry",
+          "quantity_tpa",
+          "moisture_pct",
+          "organic_pct",
+          "cv_dry_kcal_kg",
+          "metals_mg_kg",
+          "hazardous"
+        ],
+        "title": "Profile"
+      },
+      "RankingEntry": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "pathway": {
+            "type": "string",
+            "title": "Pathway"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "score_wsm": {
+            "type": "number",
+            "title": "Score Wsm"
+          },
+          "score_topsis": {
+            "type": "number",
+            "title": "Score Topsis"
+          },
+          "criteria": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Criteria"
+          },
+          "normalised": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Normalised"
+          },
+          "mass_balance": {
+            "$ref": "#/components/schemas/MassBalanceOut"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostOut"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "pathway",
+          "label",
+          "score",
+          "score_wsm",
+          "score_topsis",
+          "criteria",
+          "normalised",
+          "mass_balance",
+          "cost",
+          "notes"
+        ],
+        "title": "RankingEntry"
+      },
+      "RejectedEntry": {
+        "properties": {
+          "pathway": {
+            "type": "string",
+            "title": "Pathway"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "gate": {
+            "type": "string",
+            "title": "Gate"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pathway",
+          "label",
+          "gate",
+          "reason"
+        ],
+        "title": "RejectedEntry"
+      },
+      "RobustnessOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "share_first": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Share First"
+          },
+          "mean_rank": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Mean Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "seed",
+          "share_first",
+          "mean_rank"
+        ],
+        "title": "RobustnessOut"
+      },
+      "SensitivityResponse": {
+        "properties": {
+          "sweeps": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/SweepPoint"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Sweeps"
+          },
+          "flips": {
+            "items": {
+              "$ref": "#/components/schemas/FlipEvent"
+            },
+            "type": "array",
+            "title": "Flips"
+          },
+          "robustness": {
+            "$ref": "#/components/schemas/RobustnessOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sweeps",
+          "flips",
+          "robustness"
+        ],
+        "title": "SensitivityResponse"
+      },
+      "SummaryOut": {
+        "properties": {
+          "wet_t": {
+            "type": "number",
+            "title": "Wet T"
+          },
+          "dry_t": {
+            "type": "number",
+            "title": "Dry T"
+          },
+          "inert_frac": {
+            "type": "number",
+            "title": "Inert Frac"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wet_t",
+          "dry_t",
+          "inert_frac"
+        ],
+        "title": "SummaryOut"
+      },
+      "SweepPoint": {
+        "properties": {
+          "t": {
+            "type": "number",
+            "title": "T"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t",
+          "winner",
+          "order"
+        ],
+        "title": "SweepPoint"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
