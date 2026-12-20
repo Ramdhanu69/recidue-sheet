@@ -1,8 +1,31 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { App } from '../src/App';
-import { CRITERIA_META, foodFixture, textileFixture } from './fixtures';
-import type { PathwaysOut, PresetOut } from '../src/api/types';
+import { CRITERIA_META, electroplatingFixture, foodFixture, textileFixture } from './fixtures';
+import type { PathwaysOut, PresetOut, SensitivityResponse } from '../src/api/types';
+
+const SENSITIVITY_STUB: SensitivityResponse = {
+  sweeps: {
+    cost_total_inr_yr: [
+      { t: 0, winner: 'anaerobic_digestion', order: ['anaerobic_digestion', 'cement_coprocessing'] },
+      { t: 1, winner: 'cement_coprocessing', order: ['cement_coprocessing', 'anaerobic_digestion'] },
+    ],
+  },
+  flips: [
+    {
+      criterion: 'cost_total_inr_yr',
+      t: 0.5,
+      from: 'anaerobic_digestion',
+      to: 'cement_coprocessing',
+    },
+  ],
+  robustness: {
+    n: 200,
+    seed: 7,
+    share_first: { anaerobic_digestion: 0.56, cement_coprocessing: 0.44 },
+    mean_rank: { anaerobic_digestion: 1.44, cement_coprocessing: 1.56 },
+  },
+};
 
 const PRESETS: PresetOut[] = [
   {
@@ -34,6 +57,23 @@ const PRESETS: PresetOut[] = [
       organic_pct: 52,
       cv_dry_kcal_kg: 2600,
       metals_mg_kg: { cr: 120, ni: 40, zn: 250, cu: 150, pb: 30, cd: 2 },
+      hazardous: true,
+      haul_distance_km: 100,
+      local_distance_km: 20,
+    },
+  },
+  {
+    id: 'electroplating',
+    label: 'Electroplating',
+    description: 'High metal sludge',
+    profile: {
+      name: 'Electroplating shop',
+      industry: 'electroplating',
+      quantity_tpa: 600,
+      moisture_pct: 75,
+      organic_pct: 6,
+      cv_dry_kcal_kg: 0,
+      metals_mg_kg: { cr: 18000, ni: 9000, zn: 14000, cu: 7000, pb: 400, cd: 60 },
       hazardous: true,
       haul_distance_km: 100,
       local_distance_km: 20,
@@ -93,6 +133,9 @@ describe('App auto-evaluate and mode switch', () => {
           });
         }
         return Promise.resolve(jsonResponse(foodFixture));
+      }
+      if (url === '/api/sensitivity') {
+        return Promise.resolve(jsonResponse(SENSITIVITY_STUB));
       }
       return Promise.reject(new Error(`Unexpected fetch: ${url}`));
     });
@@ -187,6 +230,9 @@ describe('App auto-evaluate and mode switch', () => {
         evaluateCalls += 1;
         return Promise.resolve(jsonResponse(foodFixture));
       }
+      if (url === '/api/sensitivity') {
+        return Promise.resolve(jsonResponse(SENSITIVITY_STUB));
+      }
       return Promise.reject(new Error(`Unexpected fetch: ${url}`));
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -199,5 +245,110 @@ describe('App auto-evaluate and mode switch', () => {
     await new Promise((r) => setTimeout(r, 350));
     expect(screen.getByText('Must be between 0 and 99.')).toBeTruthy();
     expect(evaluateCalls).toBe(0);
+  });
+
+  it('shows inline error with retry while preserving previous result and selected preset', async () => {
+    let textileAttempts = 0;
+
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === '/api/presets') {
+        return Promise.resolve(jsonResponse(PRESETS));
+      }
+      if (url === '/api/pathways') {
+        return Promise.resolve(jsonResponse(PATHWAYS_META));
+      }
+      if (url === '/api/sensitivity') {
+        return Promise.resolve(jsonResponse(SENSITIVITY_STUB));
+      }
+      if (url === '/api/evaluate') {
+        const body = JSON.parse(String(init?.body ?? '{}')) as {
+          profile?: { industry?: string };
+        };
+        if (body.profile?.industry === 'textile') {
+          textileAttempts += 1;
+          if (textileAttempts === 1) {
+            return Promise.resolve(jsonResponse({ detail: 'Backend unavailable' }, 503));
+          }
+          return Promise.resolve(jsonResponse(textileFixture));
+        }
+        return Promise.resolve(jsonResponse(foodFixture));
+      }
+      return Promise.reject(new Error(`Unexpected fetch: ${url}`));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = render(<App />);
+
+    await waitFor(
+      () => {
+        expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+          'Anaerobic digestion',
+        );
+      },
+      { timeout: 2000 },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Textile dyeing' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain('Backend unavailable');
+    });
+    // Previous result is preserved on error.
+    expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+      'Anaerobic digestion',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Textile dyeing' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => {
+      expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+        'Cement kiln co-processing',
+      );
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows single-feasible state without requesting sensitivity for electroplating', async () => {
+    let sensitivityCalls = 0;
+
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === '/api/presets') {
+        return Promise.resolve(jsonResponse(PRESETS));
+      }
+      if (url === '/api/pathways') {
+        return Promise.resolve(jsonResponse(PATHWAYS_META));
+      }
+      if (url === '/api/sensitivity') {
+        sensitivityCalls += 1;
+        return Promise.resolve(jsonResponse(SENSITIVITY_STUB));
+      }
+      if (url === '/api/evaluate') {
+        const body = JSON.parse(String(init?.body ?? '{}')) as {
+          profile?: { industry?: string };
+        };
+        if (body.profile?.industry === 'electroplating') {
+          return Promise.resolve(jsonResponse(electroplatingFixture));
+        }
+        return Promise.resolve(jsonResponse(foodFixture));
+      }
+      return Promise.reject(new Error(`Unexpected fetch: ${url}`));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Electroplating' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Electroplating' }));
+
+    const singleStatus = await waitFor(
+      () => screen.getByRole('status', { name: 'Single feasible pathway' }),
+      { timeout: 2000 },
+    );
+    expect(singleStatus.textContent).toMatch(/the only legal route/i);
+    expect(screen.getByText(/No alternatives to compare/i)).toBeTruthy();
+    expect(sensitivityCalls).toBe(0);
   });
 });

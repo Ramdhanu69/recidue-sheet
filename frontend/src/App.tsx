@@ -8,12 +8,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { evaluate, exportXlsx, getPathways, getPresets } from './api/client';
+import { evaluate, exportXlsx, getPathways, getPresets, getSensitivity } from './api/client';
+import { Detail } from './blueprint/Detail';
 import { FlowDiagram } from './blueprint/FlowDiagram';
 import { Honesty } from './blueprint/Honesty';
 import { InputPanel } from './blueprint/InputPanel';
+import { Matrix } from './blueprint/Matrix';
+import { Robustness } from './blueprint/Robustness';
 import { formatNumberIn, formatScore, formatTonnes } from './lib/format';
-import { getWinner } from './lib/rank';
+import { getWinner, isSingleFeasible } from './lib/rank';
 import { hasProfileErrors, validateProfile } from './lib/validate';
 import { Dimension } from './sheet/Dimension';
 import { ModeSwitch, readModeFromUrl, writeModeToUrl } from './sheet/ModeSwitch';
@@ -73,6 +76,8 @@ function AppShell() {
   const { state, dispatch } = useStore();
   const [modeNotice, setModeNotice] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
+  const [bootRetryNonce, setBootRetryNonce] = useState(0);
+  const [sensitivityNonce, setSensitivityNonce] = useState(0);
   const [bootError, setBootError] = useState<string | null>(null);
 
   const profileErrors = useMemo(
@@ -159,7 +164,7 @@ function AppShell() {
       cancelled = true;
       controller.abort();
     };
-  }, [dispatch, retryNonce]);
+  }, [dispatch, bootRetryNonce]);
 
   // Debounced auto-evaluate with AbortController.
   useEffect(() => {
@@ -198,6 +203,47 @@ function AppShell() {
       controller.abort();
     };
   }, [state.profile, state.weights, state.method, state.pathwaysMeta, isProfileValid, dispatch, retryNonce]);
+
+  // Request sensitivity after each settled evaluate (skip when only 1 feasible pathway).
+  useEffect(() => {
+    if (!state.result || !state.profile || !isProfileValid) {
+      return undefined;
+    }
+    if (isSingleFeasible(state.result)) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    dispatch({ type: 'SENSITIVITY_START' });
+    getSensitivity(
+      {
+        profile: state.profile,
+        weights: state.weights,
+        method: state.method,
+      },
+      controller.signal,
+    )
+      .then((sensitivity) => {
+        if (!controller.signal.aborted) {
+          dispatch({ type: 'SENSITIVITY_SUCCESS', sensitivity });
+        }
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || isAbortError(err)) {
+          return;
+        }
+        dispatch({
+          type: 'SENSITIVITY_ERROR',
+          error: err instanceof Error ? err.message : 'Sensitivity analysis failed.',
+        });
+      });
+
+    return () => {
+      controller.abort();
+    };
+    // Triggered by settled evaluation result or manual retry only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.result, sensitivityNonce, dispatch]);
 
   const handleExportXlsx = useCallback(async () => {
     if (!state.profile || !isProfileValid) {
@@ -315,7 +361,13 @@ function AppShell() {
                 <button
                   type="button"
                   className="sheet-btn"
-                  onClick={() => setRetryNonce((prev) => prev + 1)}
+                  onClick={() => {
+                    if (bootError) {
+                      setBootRetryNonce((prev) => prev + 1);
+                    } else {
+                      setRetryNonce((prev) => prev + 1);
+                    }
+                  }}
                 >
                   Retry
                 </button>
@@ -327,21 +379,53 @@ function AppShell() {
               aria-busy={isEvaluating}
             >
               {state.result ? (
-                <FlowDiagram
-                  result={state.result}
-                  onSelect={(pathway) => dispatch({ type: 'SELECT_PATHWAY', pathway })}
-                />
+                <>
+                  <FlowDiagram
+                    result={state.result}
+                    onSelect={(pathway) => dispatch({ type: 'SELECT_PATHWAY', pathway })}
+                  />
+                  <Matrix
+                    result={state.result}
+                    criteriaMeta={state.pathwaysMeta?.criteria ?? []}
+                    selectedPathway={state.selectedPathway}
+                    onSelect={(pathway) => dispatch({ type: 'SELECT_PATHWAY', pathway })}
+                  />
+                  <Robustness
+                    result={state.result}
+                    criteriaMeta={state.pathwaysMeta?.criteria ?? []}
+                    sensitivity={state.sensitivity}
+                    status={state.sensitivityStatus}
+                    error={state.sensitivityError}
+                    onRetry={() => setSensitivityNonce((prev) => prev + 1)}
+                  />
+                </>
+              ) : isEvaluating ? (
+                <div
+                  className="skeleton-stack"
+                  role="status"
+                  aria-label="Computing mass balance and pathway scores"
+                >
+                  <div className="skeleton-hatch skeleton-hatch--tall" />
+                  <div className="skeleton-hatch skeleton-hatch--bar" />
+                  <div className="skeleton-hatch skeleton-hatch--bar" />
+                  <div className="skeleton-hatch skeleton-hatch--tall" />
+                </div>
               ) : (
                 <div className="blueprint__placeholder type-small">
-                  {isEvaluating
-                    ? 'Computing mass balance and pathway scores…'
-                    : 'No evaluation result yet.'}
+                  No evaluation result yet.
                 </div>
               )}
             </div>
           </section>
         </div>
       )}
+      {state.result ? (
+        <Detail
+          result={state.result}
+          pathwayId={state.selectedPathway}
+          onClose={() => dispatch({ type: 'SELECT_PATHWAY', pathway: null })}
+        />
+      ) : null}
     </Sheet>
   );
 }
