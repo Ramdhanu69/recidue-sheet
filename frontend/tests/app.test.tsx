@@ -4,6 +4,22 @@ import { App } from '../src/App';
 import { CRITERIA_META, electroplatingFixture, foodFixture, textileFixture } from './fixtures';
 import type { PathwaysOut, PresetOut, SensitivityResponse } from '../src/api/types';
 
+// jsdom has no WebGL: stand in for the three.js scene so the World component itself runs.
+const webgl = vi.hoisted(() => ({ available: true }));
+vi.mock('../src/implementation/scene', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/implementation/scene')>();
+  return {
+    ...actual,
+    isWebGLAvailable: () => webgl.available,
+    createWorldScene: () => ({
+      setVisuals: () => undefined,
+      flyTo: () => undefined,
+      resize: () => undefined,
+      dispose: () => undefined,
+    }),
+  };
+});
+
 const SENSITIVITY_STUB: SensitivityResponse = {
   sweeps: {
     cost_total_inr_yr: [
@@ -181,6 +197,58 @@ describe('App auto-evaluate and mode switch', () => {
     });
     expect(evaluateCalls).toBe(2);
     expect(window.location.search).toContain('mode=implementation');
+    // The 3D world is driven by the same stored result: textile winner is rank 1.
+    expect(
+      screen.getByRole('button', { name: /^Rank 1, Cement kiln co-processing, .*recommended$/ }),
+    ).toBeTruthy();
+
+    // And back again: the Blueprint result is still there, still no refetch.
+    fireEvent.click(screen.getByText('Back to Blueprint to change inputs'));
+    await waitFor(() => {
+      expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+        'Cement kiln co-processing',
+      );
+    });
+    await new Promise((r) => setTimeout(r, 350));
+    expect(evaluateCalls).toBe(2);
+  });
+
+  it('stays in Blueprint with a notice when WebGL is unavailable, keeping the result', async () => {
+    webgl.available = false;
+    let evaluateCalls = 0;
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === '/api/presets') return Promise.resolve(jsonResponse(PRESETS));
+      if (url === '/api/pathways') return Promise.resolve(jsonResponse(PATHWAYS_META));
+      if (url === '/api/sensitivity') return Promise.resolve(jsonResponse(SENSITIVITY_STUB));
+      if (url === '/api/evaluate') {
+        evaluateCalls += 1;
+        return Promise.resolve(jsonResponse(foodFixture));
+      }
+      return Promise.reject(new Error(`Unexpected fetch: ${url}`));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const { container } = render(<App />);
+      await waitFor(
+        () =>
+          expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+            'Anaerobic digestion',
+          ),
+        { timeout: 2000 },
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Implementation' }));
+      await waitFor(() => expect(screen.getByText(/WebGL is not available/)).toBeTruthy());
+      expect(container.querySelector('.blueprint__winner-name')?.textContent).toBe(
+        'Anaerobic digestion',
+      );
+      expect(window.location.search).toContain('mode=blueprint');
+      expect(evaluateCalls).toBe(1);
+    } finally {
+      webgl.available = true;
+    }
   });
 
   it('aborts stale evaluate request when preset changes mid-flight', async () => {

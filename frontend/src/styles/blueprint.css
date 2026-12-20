@@ -571,13 +571,6 @@
 }
 
 /* Implementation stub */
-.impl-stub {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-height: 420px;
-}
-
 .impl-stub__strip {
   display: flex;
   flex-wrap: wrap;

@@ -25,7 +25,7 @@ import { StoreProvider, useStore, type AppMode } from './state/store';
 
 const DEBOUNCE_MS = 250;
 
-const LazyWorldStub = lazy(() => import('./implementation/WorldStub'));
+const LazyWorld = lazy(() => import('./implementation/World'));
 
 interface ChunkBoundaryProps {
   onError: () => void;
@@ -95,11 +95,18 @@ function AppShell() {
     [dispatch],
   );
 
+  const handleImplementationUnavailable = useCallback(
+    (message: string) => {
+      setModeNotice(message);
+      dispatch({ type: 'SET_MODE', mode: 'blueprint' });
+      writeModeToUrl('blueprint');
+    },
+    [dispatch],
+  );
+
   const handleChunkError = useCallback(() => {
-    setModeNotice('Implementation view failed to load; staying in Blueprint.');
-    dispatch({ type: 'SET_MODE', mode: 'blueprint' });
-    writeModeToUrl('blueprint');
-  }, [dispatch]);
+    handleImplementationUnavailable('Implementation view failed to load; staying in Blueprint.');
+  }, [handleImplementationUnavailable]);
 
   // Keep mode synced with browser history navigation.
   useEffect(() => {
@@ -304,7 +311,10 @@ function AppShell() {
                 </div>
               }
             >
-              <LazyWorldStub onBackToBlueprint={() => handleModeChange('blueprint')} />
+              <LazyWorld
+                onBackToBlueprint={() => handleModeChange('blueprint')}
+                onUnavailable={handleImplementationUnavailable}
+              />
             </Suspense>
           </ChunkErrorBoundary>
         </div>
