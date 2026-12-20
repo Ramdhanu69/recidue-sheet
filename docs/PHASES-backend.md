@@ -17,6 +17,7 @@ backend/
   requirements.txt
   app/main.py            # FastAPI app, CORS (allow all origins), routes
   app/models.py          # pydantic request/response models
+  app/data_loader.py     # loads app/data/*.json once (functools.lru_cache); engine functions receive the loaded dict as an argument, they never read files
   app/data/pathways.json # §4 table
   app/data/presets.json  # §4 presets
   app/engine/gates.py    # §5.1
@@ -52,7 +53,7 @@ All under `/api`. JSON. Numbers are plain floats.
    "cost":{"pretreat","processing","haul","revenue","total","per_wet_t"},
    "notes":["..."]
  }],
- "rejected":[{"pathway","label","gate","reason"}]
+ "rejected":[{"pathway","label","gate","reason"}]   // ONE entry per rejected pathway: gate = id of the first failed gate (§5.1), reason = ALL failed reasons joined with "; "
 }
 ```
 - `POST /sensitivity` body `{"profile","weights"|null,"method"}` -> `{"sweeps":{criterion:[{"t":0.0,"winner":"..","order":["..",..]},... 11 points]},"flips":[{"criterion","t","from","to"}],"robustness":{"n":1000,"seed":42,"share_first":{pathway:float},"mean_rank":{pathway:float}}}`
@@ -112,13 +113,31 @@ Base qualitative scores (1-5):
 
 Metal limits for bio/land routes (mg/kg dry, indicative, modelled on India's compost FCO limits): cd 5, cr 50, cu 300, ni 50, pb 100, zn 1000.
 
+### 4.1 pathways.json layout (T1 creates exactly this shape and includes EVERYTHING below; T2/T3 only read it and never add keys)
+```
+{
+ "globals": {"mech_dewater_floor_pct":75,"mech_cost_inr_per_wet_t":300,"thermal_cost_inr_per_t_water":1500,
+             "transport_inr_per_t_km":6,"kcal_per_kg_to_mwh_per_t":0.001163,"stabilisation_mass_add":1.15},
+ "default_weights": { the 8 weights from §3 },
+ "metal_limits_mg_kg": {"cd":5,"cr":50,"cu":300,"ni":50,"pb":100,"zn":1000},
+ "modifiers": {"metal_fraction":0.5,"cv_high":3500,"cv_low":1500},
+ "pathways": [ {
+    "id","label","description","haul","target_moisture_pct","gate_fee_inr_per_t","residue_rule",
+    "energy_eff","energy_value_inr_per_mwh","material_rev_inr_per_t_dry","ghg_direct_t_per_t_dry","avoided_ghg_t_per_mwh",
+    "scores": {"env_risk","recovery","compliance","maturity","risk"},
+    "gates": { only the keys that apply, from: "reject_hazardous":true, "organic_pct_min", "organic_pct_max", "cv_dry_min", "quantity_tpa_min", "check_metals":true },
+    "basis": "assumption" } ]
+}
+```
+Gate values per pathway (mirror of §5.1): secured_landfill `{}`; incineration `{organic_pct_min:20}`; cement_coprocessing `{cv_dry_min:2500}`; anaerobic_digestion `{reject_hazardous:true, organic_pct_min:40, quantity_tpa_min:1000, check_metals:true}`; composting `{reject_hazardous:true, quantity_tpa_min:500, check_metals:true}`; brick_reuse `{reject_hazardous:true, organic_pct_max:35}`; pyrolysis `{organic_pct_min:35, cv_dry_min:2000, quantity_tpa_min:300}`.
+
 ### Presets (write to `presets.json`)
 | id | label | quantity_tpa | moisture | organic | cv_dry | cr | ni | zn | cu | pb | cd | hazardous | industry |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | food_processing | Food-processing ETP sludge | 1200 | 82 | 78 | 4200 | 20 | 15 | 300 | 80 | 20 | 1 | false | food |
 | textile_dyeing | Textile dyeing ETP sludge | 2500 | 80 | 52 | 3000 | 300 | 60 | 500 | 250 | 40 | 3 | true | textile |
 | electroplating | Electroplating ETP sludge | 600 | 75 | 6 | 0 | 18000 | 9000 | 14000 | 7000 | 400 | 60 | true | electroplating |
-(haul 100 km, local 20 km for all.) Descriptions: one sentence each; textile and electroplating note "classification depends on lab analysis".
+(haul 100 km, local 20 km for all; Profile `name` = the preset label.) Descriptions: one sentence each; textile and electroplating note "classification depends on lab analysis".
 
 ## §5 Engine spec
 ### 5.1 Hard gates (`gates.py`). Return list of `{pathway, gate, reason}` for rejected; reason is a human sentence containing the actual numbers.
@@ -131,9 +150,10 @@ Metal limits for bio/land routes (mg/kg dry, indicative, modelled on India's com
 | composting | hazardous, or quantity_tpa < 500, or any metal > limit |
 | brick_reuse | hazardous, or organic_pct > 35 |
 | pyrolysis | organic_pct < 35, or cv_dry_kcal_kg < 2000, or quantity_tpa < 300 |
-All gates are indicative assumptions; keep the thresholds in `pathways.json` under each pathway's `"gates"`, not hard-coded in Python.
+Thresholds live in `pathways.json` under each pathway's `gates` (layout in §4.1); no thresholds in Python. Gate ids for the `gate` field, in this order: `reject_hazardous`, `organic_pct_min`, `organic_pct_max`, `cv_dry_min`, `quantity_tpa_min`, `metals`. Evaluate every gate for a pathway. A pathway with any failure produces exactly ONE `rejected` entry: `gate` = first failed gate id, `reason` = all failed reasons joined with "; ". Reason sentences contain the actual numbers. All thresholds are indicative assumptions.
 
 ### 5.2 Mass balance (per pathway, all tonnes per year)
+Every constant below (75, 300, 1500, 6, 0.001163, 1.15) comes from `globals` in pathways.json. No numeric literals for them in code.
 ```
 wet = quantity_tpa;  dry = wet*(1-moisture/100);  inert_frac = 1-organic/100
 final_m   = min(moisture, target_moisture_pct)
@@ -156,7 +176,7 @@ total      = pretreat+processing+haul-revenue ;  per_wet_t = total/wet
 ### 5.4 GHG
 `net_ghg = ghg_direct*dry - energy_mwh*avoided_ghg_t_per_mwh`
 
-### 5.5 Qualitative score modifiers (applied in scoring.py, clamp each to 1..5)
+### 5.5 Qualitative score modifiers (applied in scoring.py, clamp each to 1..5; thresholds 0.5/3500/1500 come from `modifiers` in pathways.json)
 - anaerobic_digestion, composting: if any metal >= 50% of its limit -> env_risk +1.
 - incineration, cement_coprocessing, pyrolysis: recovery +1 if cv_dry >= 3500; recovery -1 if cv_dry < 1500.
 Add a human sentence to the pathway's `notes` whenever a modifier fires.
@@ -170,13 +190,13 @@ Add a human sentence to the pathway's `notes` whenever a modifier fires.
 - One feasible pathway -> score 1.0, rank 1.
 
 ## §7 Sensitivity (`sensitivity.py`)
-- Sweep: for each criterion c and t in 0.0,0.1,...,1.0: w_c=t, every other weight = default_other*(1-t)/sum(default_others). Record winner and full order. `flips` = points where winner differs from the previous t.
+- Sweep: for each criterion c and t in 0.0,0.1,...,1.0: w_c=t, every other weight = base_other*(1-t)/sum(base_others), where base = the request's weights after normalisation (or the defaults if none were sent). Record winner and full order. `flips` = points where winner differs from the previous t.
 - Robustness: numpy `default_rng(42)`, 1000 weight vectors from Dirichlet(alpha=1 for all 8). Output share of draws each pathway ranks first and its mean rank. Deterministic for the same seed.
-- Uses whichever method is requested.
+- Uses whichever method is requested. The sweep uses the request's weights as its base; the Monte Carlo draws its own random weights and ignores them.
 
 ## §8 Excel export (`export_xlsx.py`, openpyxl)
 Sheets: `Inputs` (profile), `Parameters` (pathway table), `Matrix`, `Rejected`, `Sensitivity`, `Values`.
-`Matrix`: row 1 weights (editable cells, one per criterion, plus a sum cell), row 2 direction (min/max), then one row per FEASIBLE pathway with raw criteria values, then a normalised block built with LIVE FORMULAS: `=IF(MAX(rng)=MIN(rng),1,(x-MIN(rng))/(MAX(rng)-MIN(rng)))` (min-type: `(MAX(rng)-x)/(...)`), then `Score` = SUMPRODUCT(weights, normalised row) and `Rank` = RANK(score, scores). Editing a weight in Excel must re-rank. `Values` holds the engine's computed scores as plain numbers for cross-checking. Header styling: bold, fixed column widths, freeze panes. No macros.
+`Matrix`: row 1 weights (editable cells, one per criterion, plus a sum cell), row 2 direction (min/max), then one row per FEASIBLE pathway with raw criteria values, then a normalised block built with LIVE FORMULAS: `=IF(MAX(rng)=MIN(rng),1,(x-MIN(rng))/(MAX(rng)-MIN(rng)))` (min-type: `(MAX(rng)-x)/(...)`), then `Score` = SUMPRODUCT(weights, normalised row) and `Rank` = RANK(score, scores). Editing a weight in Excel must re-rank. `Matrix` always shows the weighted-sum method, whatever `method` was requested. `Values` holds the engine's computed WSM and TOPSIS scores as plain numbers for cross-checking. Header styling: bold, fixed column widths, freeze panes. No macros.
 
 ## §9 Acceptance cases
 H1 (SLF): wet 1000, moisture 80, haul 100 km, secured_landfill -> dry 200, final_m 75, received 800, water_removed 200, mech_water 200, thermal 0, pretreat 300000, processing 2800000, haul 480000, revenue 0, total 3580000, residue 230, energy 0.
