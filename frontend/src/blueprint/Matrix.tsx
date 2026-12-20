@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { CriterionInfo, EvaluateResponse } from '../api/types';
 import { formatCriterionValue, formatScore } from '../lib/format';
 import { buildMatrixView, type MatrixSort } from '../lib/matrix';
@@ -123,7 +123,19 @@ export function Matrix({
                         aria-label={`${col.label}, rejected at gate ${col.gate}: ${col.reason}. View detail.`}
                         onClick={onSelect ? () => onSelect(col.pathway) : undefined}
                       >
-                        <span className="matrix__gate-tag">Gate: {col.gate}</span>
+                        <span className="matrix__gate-tag">
+                          Gate:{' '}
+                          {col.gate.split('_').map((part, idx, arr) => (
+                            <Fragment key={idx}>
+                              {part}
+                              {idx < arr.length - 1 ? (
+                                <>
+                                  _<wbr />
+                                </>
+                              ) : null}
+                            </Fragment>
+                          ))}
+                        </span>
                         <span className="matrix__pathway-label">{col.label}</span>
                       </button>
                     </th>

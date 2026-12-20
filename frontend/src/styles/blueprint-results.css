@@ -156,8 +156,10 @@
 
 .matrix__table {
   width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -173,9 +175,10 @@
 .matrix__table td {
   border-bottom: 1px solid var(--line);
   border-right: 1px solid var(--line);
-  padding: 8px 10px;
+  padding: 7px 6px;
   vertical-align: top;
   text-align: left;
+  overflow-wrap: break-word;
 }
 
 .matrix__table th:last-child,
@@ -194,7 +197,7 @@
 }
 
 .matrix__corner {
-  min-width: 170px;
+  width: 132px;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -229,7 +232,7 @@
   flex-direction: column;
   gap: 3px;
   width: 100%;
-  min-width: 112px;
+  min-width: 0;
 }
 
 .matrix__pathway-btn:hover .matrix__pathway-label {
@@ -250,7 +253,7 @@
 }
 
 .matrix__pathway-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.25;
@@ -259,18 +262,21 @@
 .matrix__gate-tag {
   display: inline-block;
   align-self: flex-start;
+  max-width: 100%;
   border: 1px solid var(--ink-46);
-  padding: 1px 5px;
-  font-size: 10px;
+  padding: 1px 3px;
+  font-size: 9px;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
   text-transform: uppercase;
   color: var(--ink-64);
   background-color: var(--surface);
+  overflow-wrap: break-word;
 }
 
 .matrix__row-header {
-  min-width: 170px;
+  min-width: 0;
   background-color: var(--surface);
 }
 
@@ -302,8 +308,9 @@
 }
 
 .matrix__criterion-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1.25;
 }
 
 .matrix__sort-indicator {
@@ -313,13 +320,14 @@
 }
 
 .matrix__criterion-meta {
-  font-size: 11px;
+  font-size: 10px;
+  line-height: 1.25;
   color: var(--ink-64);
 }
 
 .matrix__cell-val {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink);
   margin-bottom: 5px;
   white-space: nowrap;
@@ -359,18 +367,19 @@
 
 .matrix__score-active-tag {
   display: inline-block;
-  margin-left: 6px;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  margin-left: 4px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   border: 1px solid var(--verdigris);
   color: var(--verdigris-text);
-  padding: 0 4px;
+  padding: 0 3px;
+  white-space: nowrap;
 }
 
 .matrix__score-val {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.1;
   color: var(--ink);
 }
